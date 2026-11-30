@@ -252,7 +252,6 @@ async function quickExport(tab) {
     const [inj] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: "MAIN", func: listPartsInPage, args: [doc] });
     const res = inj?.result ?? { err: "Could not run in the Onshape tab. Reload it and try again." };
     if (res.err) return setStatus(res.err, "!");
-    if (res.ok[0]?.whole) return setStatus("Shortcut: in assemblies, pick parts in the popup (selection isn't read there).", "!");
     let parts = res.ok.filter((p) => p.selected);
     if (!parts.length && res.ok.length === 1) parts = res.ok;  // only one part: nothing to choose
     if (!parts.length) return setStatus("Shortcut: select a part in Onshape first (click any face of it).", "!");
