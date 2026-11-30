@@ -3,6 +3,14 @@ const radio = (name) => document.querySelector(`input[name="${name}"]:checked`)?
 const setRadio = (name, v) => { const r = document.querySelector(`input[name="${name}"][value="${v}"]`); if (r) r.checked = true; };
 let tabId, doc, folder, partList = [];
 
+// Slicer buttons come from the shared SLICERS list (settings.js); the settings page decides which are shown.
+$("slicerSeg").replaceChildren(...SLICERS.map((sl) => {
+  const label = document.createElement("label");
+  label.title = sl.formats.length < 3 ? `${sl.label} (opens ${sl.formats.join(" and ")}, no STEP)` : sl.label;
+  label.append(Object.assign(document.createElement("input"), { type: "radio", name: "slicer", value: sl.key }), ` ${sl.short}`);
+  return label;
+}));
+
 async function runInTab(func, ...args) {
   const [res] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func, args });
   return res?.result ?? { err: "Could not run in the Onshape tab. Reload it and try again." };
@@ -66,9 +74,7 @@ chrome.runtime.onMessage.addListener((msg) => { if (msg.type === "status") $("st
 chrome.runtime.sendMessage({ type: "getStatus" }).then((t) => { if (t) $("status").textContent = t; }).catch(() => {});
 
 // Which formats each slicer opens; for anything else the "Open" choices are disabled and it falls back to Save.
-const SLICER_FORMATS = {
-  bambu: ["STEP", "STL", "3MF"], orca: ["STEP", "STL", "3MF"], prusa: ["STEP", "STL", "3MF"], cura: ["STL", "3MF"],
-};
+const SLICER_FORMATS = Object.fromEntries(SLICERS.map((sl) => [sl.key, sl.formats]));
 function syncActions() {
   const canOpen = SLICER_FORMATS[radio("slicer")].includes(radio("format"));
   document.querySelectorAll('input[name="action"][value="both"], input[name="action"][value="open"]').forEach((r) => {

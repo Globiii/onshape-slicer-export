@@ -40,6 +40,8 @@
   .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg label { flex: 1 1 auto; justify-content: center; padding: 6px 4px; font-size: 12px; white-space: nowrap; border-left: 1px solid var(--line); }
   .seg label:first-child { border-left: 0; }
+  .seg.wrap { flex-wrap: wrap; }
+  .seg.wrap label { flex-basis: 25%; border-top: 1px solid var(--line); margin-top: -1px; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
   .seg label:has(input:checked) { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
   .seg label:has(input:disabled) { opacity: .4; cursor: not-allowed; }
@@ -84,12 +86,7 @@
 
   <div class="field" role="radiogroup" aria-label="Slicer">
     <span>Slicer</span>
-    <div class="seg">
-      <label title="Bambu Studio"><input type="radio" name="slicer" value="bambu"> Bambu</label>
-      <label title="OrcaSlicer"><input type="radio" name="slicer" value="orca"> Orca</label>
-      <label title="PrusaSlicer"><input type="radio" name="slicer" value="prusa"> Prusa</label>
-      <label title="Opens STL and 3MF (no STEP)"><input type="radio" name="slicer" value="cura"> Cura</label>
-    </div>
+    <div class="seg wrap" id="slicerSeg"></div>
   </div>
 
   <div class="field" role="radiogroup" aria-label="Then">

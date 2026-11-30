@@ -39,6 +39,34 @@ SLICERS = {
                  win=["UltiMaker Cura*/UltiMaker-Cura.exe", "Ultimaker Cura*/Cura.exe"],  # folder name includes the version
                  flatpak=["com.ultimaker.cura"], path=["cura", "UltiMaker-Cura"],
                  appimage="*Cura*.AppImage"),
+    # shortcut: install locations below are from the vendors' default installers, not tested on real machines;
+    # the env var always works if one isn't found.
+    "creality": dict(label="Creality Print", env="CREALITY_PRINT", ext={".stl", ".step", ".3mf"},
+                     mac=["Creality Print*.app", "CrealityPrint*.app"],
+                     win=["Creality/Creality Print*/CrealityPrint.exe", "Creality Print*/CrealityPrint.exe"],
+                     flatpak=["io.github.crealityofficial.CrealityPrint"], path=["CrealityPrint", "creality-print"],
+                     appimage="Creality*Print*.AppImage"),
+    "elegoo": dict(label="ElegooSlicer", env="ELEGOO_SLICER", ext={".stl", ".step", ".3mf"},
+                   mac=["ElegooSlicer*.app"], win=["ElegooSlicer*/elegoo-slicer.exe", "ElegooSlicer*/ElegooSlicer.exe"],
+                   flatpak=[], path=["elegoo-slicer", "ElegooSlicer"], appimage="ElegooSlicer*.AppImage"),
+    "anycubic": dict(label="Anycubic Slicer Next", env="ANYCUBIC_SLICER", ext={".stl", ".step", ".3mf"},
+                     mac=["AnycubicSlicerNext*.app", "Anycubic Slicer Next*.app"],
+                     win=["AnycubicSlicerNext*/AnycubicSlicerNext.exe", "Anycubic Slicer Next*/AnycubicSlicerNext.exe"],
+                     flatpak=[], path=["AnycubicSlicerNext"], appimage="AnycubicSlicer*.AppImage"),
+    "qidi": dict(label="QIDI Studio", env="QIDI_STUDIO", ext={".stl", ".step", ".3mf"},
+                 mac=["QIDIStudio*.app", "QIDI Studio*.app"], win=["QIDIStudio*/qidi-studio.exe", "QIDI Studio*/qidi-studio.exe"],
+                 flatpak=[], path=["qidi-studio", "QIDIStudio"], appimage="QIDIStudio*.AppImage"),
+    "snapmaker": dict(label="Snapmaker Orca", env="SNAPMAKER_ORCA", ext={".stl", ".step", ".3mf"},
+                      mac=["Snapmaker Orca*.app", "Snapmaker_Orca*.app"],
+                      win=["Snapmaker Orca*/snapmaker-orca.exe", "Snapmaker Orca*/Snapmaker Orca.exe"],
+                      flatpak=[], path=["snapmaker-orca"], appimage="Snapmaker*Orca*.AppImage"),
+    "superslicer": dict(label="SuperSlicer", env="SUPER_SLICER", ext={".stl", ".step", ".3mf"},
+                        mac=["SuperSlicer*.app"], win=["SuperSlicer*/superslicer.exe"],
+                        flatpak=["com.supermerill.SuperSlicer"], path=["superslicer", "SuperSlicer"],
+                        appimage="SuperSlicer*.AppImage"),
+    "ideamaker": dict(label="ideaMaker", env="IDEAMAKER", ext={".stl", ".3mf"},
+                      mac=["ideaMaker*.app"], win=["Raise3D/ideaMaker*/ideaMaker.exe", "ideaMaker*/ideaMaker.exe"],
+                      flatpak=[], path=["ideamaker", "ideaMaker"], appimage="ideaMaker*.AppImage"),
 }
 
 
@@ -130,9 +158,10 @@ def slicer_command(key):
         return [os.environ[sl["env"]]]
     if MAC:
         for apps in (Path("/Applications"), Path.home() / "Applications"):
-            for app in sl["mac"]:
-                if (apps / app).is_dir():
-                    return ["open", "-a", str(apps / app)]  # `open` hands the files to the app and returns
+            for pattern in sl["mac"]:
+                found = sorted(apps.glob(pattern))  # patterns, because some apps put the version in the name
+                if found:
+                    return ["open", "-a", str(found[-1])]  # `open` hands the files to the app and returns
     elif WINDOWS:
         # shortcut: checks the default install folders only, read the uninstall registry key if people install elsewhere
         for base in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):

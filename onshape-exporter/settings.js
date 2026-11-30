@@ -1,6 +1,21 @@
 // Shared by the popup, the settings page and the background script.
 const URL_RE = /^https:\/\/[\w-]+\.onshape\.com\/documents\/(\w+)\/([wvm])\/(\w+)\/e\/(\w+)/;
 const HOST = "io.github.globiii.onshape_bambu";
+// Keys match SLICERS in bambu_host.py. formats = which exports the slicer opens; the popup falls back to Save otherwise.
+const ALL = ["STEP", "STL", "3MF"];
+const SLICERS = [
+  { key: "bambu", short: "Bambu", label: "Bambu Studio", formats: ALL },
+  { key: "orca", short: "Orca", label: "OrcaSlicer", formats: ALL },
+  { key: "prusa", short: "Prusa", label: "PrusaSlicer", formats: ALL },
+  { key: "cura", short: "Cura", label: "UltiMaker Cura", formats: ["STL", "3MF"] },
+  { key: "creality", short: "Creality", label: "Creality Print", formats: ALL },
+  { key: "elegoo", short: "Elegoo", label: "ElegooSlicer", formats: ALL },
+  { key: "anycubic", short: "Anycubic", label: "Anycubic Slicer Next", formats: ALL },
+  { key: "qidi", short: "QIDI", label: "QIDI Studio", formats: ALL },
+  { key: "snapmaker", short: "Snapmaker", label: "Snapmaker Orca", formats: ALL },
+  { key: "superslicer", short: "SuperSlicer", label: "SuperSlicer", formats: ALL },
+  { key: "ideamaker", short: "ideaMaker", label: "ideaMaker", formats: ["STL", "3MF"] },
+];
 const SETTING_DEFAULTS = {
   root: "",                                   // export folder; "" = ~/Downloads/onshape-export
   rootLabel: "",                              // the same path, shortened for display

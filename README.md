@@ -1,10 +1,10 @@
-# Onshape → slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura)
+# Onshape → slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura and more)
 
-A Chrome and Firefox extension that exports parts from the Onshape Part Studio or Assembly you have open and sends them straight to **Bambu Studio, OrcaSlicer, PrusaSlicer or UltiMaker Cura**, like Fusion's "Send to 3D print utility". You can also save them into a tidy folder tree, or anywhere you choose.
+A Chrome and Firefox extension that exports parts from the Onshape Part Studio or Assembly you have open and sends them straight to your slicer (**Bambu Studio, OrcaSlicer, PrusaSlicer, UltiMaker Cura, Creality Print, ElegooSlicer, Anycubic Slicer Next, QIDI Studio, Snapmaker Orca, SuperSlicer or ideaMaker**), like Fusion's "Send to 3D print utility". You can also save them into a tidy folder tree, or anywhere you choose.
 
 <img src="docs/popup.png" width="300" alt="Extension popup: part list, format and action choices">
 
-> **Beta.** Linux with Bambu Studio is tested (Ubuntu, Chrome, Flatpak). OrcaSlicer, PrusaSlicer and Cura support is new. **Windows and macOS support is new and not yet tested on real machines.** Bug reports are very welcome.
+> **Beta.** Linux with Bambu Studio is tested (Ubuntu, Chrome, Flatpak). The other slicers are new and untested; if one isn't found, set its environment variable. **Windows and macOS support is new and not yet tested on real machines.** Bug reports are very welcome.
 
 ## Features
 
@@ -12,7 +12,7 @@ A Chrome and Firefox extension that exports parts from the Onshape Part Studio o
 - Keyboard shortcut **Alt+Shift+E**: exports the selected parts straight away with the format, slicer and action you last used, without opening the popup. Change it in Settings.
 - **Assemblies:** export every unique part once (with how many copies the assembly uses), or the whole assembly as one positioned file. Bought fasteners (standard content) are left out.
 - Formats: **3MF** and **STL** (millimetres, with the mesh quality from Settings), **STEP**, plus IGES and Parasolid for other CAD tools.
-- Slicer: **Bambu Studio**, **OrcaSlicer**, **PrusaSlicer** or **UltiMaker Cura** (Cura opens STL and 3MF, not STEP).
+- Slicers: Bambu Studio, OrcaSlicer, PrusaSlicer, UltiMaker Cura, Creality Print, ElegooSlicer, Anycubic Slicer Next, QIDI Studio, Snapmaker Orca, SuperSlicer and ideaMaker (Cura and ideaMaker open STL and 3MF, not STEP). The popup shows the first four; turn on the others in Settings, which also shows which ones are installed.
 - Then:
   - **Open + Save:** open in the slicer and keep a copy in the folder tree
   - **Open:** open in the slicer only
@@ -34,7 +34,7 @@ You need Firefox (128 or newer) or a Chromium-based browser (Chrome, Edge, Brave
 3. Double-click **`install.bat`**.
 4. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the `onshape-exporter` folder.
 
-Slicers are found in their default install folders. If yours is elsewhere, set `BAMBU_STUDIO`, `ORCA_SLICER`, `PRUSA_SLICER` or `ULTIMAKER_CURA` to the full path of its `.exe`.
+Slicers are found in their default install folders. If yours is elsewhere, set its environment variable (`BAMBU_STUDIO`, `ORCA_SLICER`, `PRUSA_SLICER`, `ULTIMAKER_CURA`, `CREALITY_PRINT`, `ELEGOO_SLICER`, `ANYCUBIC_SLICER`, `QIDI_STUDIO`, `SNAPMAKER_ORCA`, `SUPER_SLICER` or `IDEAMAKER`) to the full path of its `.exe`.
 
 ### macOS
 
@@ -47,7 +47,7 @@ Slicers are found in their default install folders. If yours is elsewhere, set `
    ```
 3. Load the `onshape-exporter` folder as an unpacked extension (see the Windows steps).
 
-Slicers are found in `/Applications` or `~/Applications` (`BambuStudio.app`, `OrcaSlicer.app`, `PrusaSlicer.app`, `UltiMaker Cura.app`). The first export may make macOS ask whether the slicer may access your Downloads folder; allow it.
+Slicers are found in `/Applications` or `~/Applications`. The first export may make macOS ask whether the slicer may access your Downloads folder; allow it.
 
 ### Linux
 
@@ -57,7 +57,7 @@ cd onshape-bambu-export
 ./install.sh
 ```
 
-Then load the `onshape-exporter` folder as an unpacked extension. "Save as…" uses `zenity` (preinstalled on Ubuntu). Slicers are found as a Flatpak, a snap/distro package on your PATH, or an AppImage in `~/Applications`; otherwise set `BAMBU_STUDIO`, `ORCA_SLICER`, `PRUSA_SLICER` or `ULTIMAKER_CURA` to its path.
+Then load the `onshape-exporter` folder as an unpacked extension. "Save as…" uses `zenity` (preinstalled on Ubuntu). Slicers are found as a Flatpak, a snap/distro package on your PATH, or an AppImage in `~/Applications`; otherwise set its environment variable (`BAMBU_STUDIO`, `ORCA_SLICER`, `PRUSA_SLICER`, `ULTIMAKER_CURA`, `CREALITY_PRINT`, `ELEGOO_SLICER`, `ANYCUBIC_SLICER`, `QIDI_STUDIO`, `SNAPMAKER_ORCA`, `SUPER_SLICER` or `IDEAMAKER`) to its path.
 
 ### Firefox
 
@@ -82,7 +82,7 @@ Remove the extension in your browser, then run `python install.py --uninstall` (
 
 ## Disclaimer
 
-Unofficial hobby project. Not affiliated with or endorsed by Onshape / PTC Inc., Bambu Lab, the OrcaSlicer project, Prusa Research or UltiMaker. Use at your own risk.
+Unofficial hobby project. Not affiliated with or endorsed by Onshape / PTC Inc., Bambu Lab, the OrcaSlicer project, Prusa Research, UltiMaker, Creality, Elegoo, Anycubic, QIDI, Snapmaker, the SuperSlicer project or Raise3D. Use at your own risk.
 
 ## License
 

@@ -1,6 +1,14 @@
 const $ = (id) => document.getElementById(id);
 let s;
 
+$("slicers").replaceChildren(...SLICERS.map((sl) => {
+  const label = document.createElement("label");
+  const tag = Object.assign(document.createElement("span"), { className: "tag" });
+  tag.dataset.for = sl.key;
+  label.append(Object.assign(document.createElement("input"), { type: "checkbox", value: sl.key }), ` ${sl.label} `, tag);
+  return label;
+}));
+
 async function save(change) {
   Object.assign(s, change);
   await chrome.storage.local.set({ settings: s });
@@ -23,6 +31,7 @@ async function checkHelper() {
     if (!s.root) $("root").textContent = `${r.defaultRoot} (default)`;
     for (const [key, ok] of Object.entries(r.slicers)) {
       const tag = document.querySelector(`.tag[data-for="${key}"]`);
+      if (!tag) continue;  // helper newer than the extension
       tag.textContent = ok ? "found" : "not found";
       tag.classList.toggle("found", ok);
     }
