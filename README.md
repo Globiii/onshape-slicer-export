@@ -1,4 +1,4 @@
-# Onshap to slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura and more)
+# Onshape to slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura and more)
 
 A Chrome and Firefox extension that exports parts from the Onshape Part Studio or Assembly you have open and sends them straight to your slicer (**Bambu Studio, OrcaSlicer, PrusaSlicer, UltiMaker Cura, Creality Print, ElegooSlicer, Anycubic Slicer Next, QIDI Studio, Snapmaker Orca, SuperSlicer or ideaMaker**), like Fusion's "Send to 3D print utility". You can also save them into a tidy folder tree, or anywhere you choose.
 
@@ -30,7 +30,7 @@ You need Firefox (128 or newer) or a Chromium-based browser (Chrome, Edge, Brave
 ### Windows
 
 1. Install Python 3 from [python.org](https://www.python.org/downloads/) (keep the "py launcher" option ticked).
-2. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `Documents\onshape-bambu-export`.
+2. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `Documents\onshape-slicer-export`.
 3. Double-click **`install.bat`**.
 4. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the `onshape-exporter` folder.
 
@@ -41,8 +41,8 @@ Slicers are found in their default install folders. If yours is elsewhere, set i
 1. Install Python 3 from [python.org](https://www.python.org/downloads/) (the built-in `python3` often only offers to install developer tools).
 2. In Terminal:
    ```bash
-   git clone https://github.com/Globiii/onshape-bambu-export.git ~/onshape-bambu-export
-   cd ~/onshape-bambu-export
+   git clone https://github.com/Globiii/onshape-slicer-export.git ~/onshape-slicer-export
+   cd ~/onshape-slicer-export
    ./install.sh
    ```
 3. Load the `onshape-exporter` folder as an unpacked extension (see the Windows steps).
@@ -52,8 +52,8 @@ Slicers are found in `/Applications` or `~/Applications`. The first export may m
 ### Linux
 
 ```bash
-git clone https://github.com/Globiii/onshape-bambu-export.git
-cd onshape-bambu-export
+git clone https://github.com/Globiii/onshape-slicer-export.git
+cd onshape-slicer-export
 ./install.sh
 ```
 
@@ -64,7 +64,7 @@ Then load the `onshape-exporter` folder as an unpacked extension. "Save as…" u
 Run the installer for your OS as above (it registers the helper with Firefox too), then:
 
 - **Quick try:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `onshape-exporter/manifest.json`. Firefox removes it when it restarts.
-- **Permanent:** install the signed `.xpi` from the [Releases](https://github.com/Globiii/onshape-bambu-export/releases) page (drag it into Firefox). It updates itself when a new version is released.
+- **Permanent:** install the signed `.xpi` from the [Releases](https://github.com/Globiii/onshape-slicer-export/releases) page (drag it into Firefox). It updates itself when a new version is released.
 
 With the Ubuntu snap Firefox, the first export may ask you to allow the extension to run a helper program; allow it.
 

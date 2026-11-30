@@ -9,7 +9,7 @@ import json
 import shutil
 from pathlib import Path
 
-REPO = "Globiii/onshape-bambu-export"
+REPO = "Globiii/onshape-slicer-export"
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "onshape-exporter"
 OUT = HERE / "dist" / "firefox"
