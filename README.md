@@ -1,4 +1,4 @@
-# Onshape → slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura and more)
+# Onshap to slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura and more)
 
 A Chrome and Firefox extension that exports parts from the Onshape Part Studio or Assembly you have open and sends them straight to your slicer (**Bambu Studio, OrcaSlicer, PrusaSlicer, UltiMaker Cura, Creality Print, ElegooSlicer, Anycubic Slicer Next, QIDI Studio, Snapmaker Orca, SuperSlicer or ideaMaker**), like Fusion's "Send to 3D print utility". You can also save them into a tidy folder tree, or anywhere you choose.
 
