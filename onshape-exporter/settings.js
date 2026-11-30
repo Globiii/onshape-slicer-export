@@ -22,20 +22,46 @@ const helperSettings = (s) => ({ root: s.root, dated: s.dated, archive: s.archiv
 
 async function listPartsInPage(d) {
   try {
-  const r = await fetch(`/api/v9/parts/d/${d.did}/${d.wvm}/${d.wvmid}/e/${d.eid}`);
-  if (!r.ok) throw new Error(`Listing parts failed (${r.status}). Is this a Part Studio?`);
-  const parts = (await r.json()).filter((p) => p.bodyType === "solid").map((p) => ({ id: p.partId, name: p.name }));
-
-  // Names for the export folder; any failure falls back to ids so export still works.
   const json = async (url) => {
     const x = await fetch(url, { signal: AbortSignal.timeout(5000) });  // names are optional, never block the popup on them
     if (!x.ok) throw new Error(x.status);
     return x.json();
   };
-  const [docName, studio, version] = await Promise.all([
+  const here = `${d.wvm}/${d.wvmid}`;
+  const el = await json(`/api/v9/documents/d/${d.did}/${here}/elements`).then((els) => els.find((e) => e.id === d.eid)).catch(() => null);
+  const studio = el?.name || d.eid;
+
+  // Each entry says what to export: src = {base, partId, configuration} for a part, {base} for a whole assembly.
+  let parts;
+  if (el?.elementType === "ASSEMBLY") {
+    const r = await fetch(`/api/v9/assemblies/d/${d.did}/${here}/e/${d.eid}`);
+    if (!r.ok) throw new Error(`Reading the assembly failed (${r.status}).`);
+    const def = await r.json();
+    const insts = new Map([...def.rootAssembly.instances, ...def.subAssemblies.flatMap((s) => s.instances)].map((i) => [i.id, i]));
+    const unique = new Map();
+    for (const occ of def.rootAssembly.occurrences) {  // every placed copy, also inside sub-assemblies
+      const i = insts.get(occ.path.at(-1));
+      if (!i || i.type !== "Part" || i.suppressed || i.isStandardContent) continue;  // standard content = bought fasteners
+      const key = [i.documentId, i.elementId, i.partId, i.fullConfiguration].join("|");
+      if (unique.has(key)) { unique.get(key).count++; continue; }
+      // Parts from this document export from what you're viewing; linked parts from their pinned version.
+      const ver = i.documentId === d.did ? here : i.documentVersion ? `v/${i.documentVersion}` : `m/${i.documentMicroversion}`;
+      unique.set(key, {
+        name: i.name.replace(/\s*<\d+>$/, ""), count: 1,
+        src: { base: `/api/v9/partstudios/d/${i.documentId}/${ver}/e/${i.elementId}`, partId: i.partId, configuration: i.fullConfiguration },
+      });
+    }
+    parts = [{ name: studio, whole: true, count: 1, src: { base: `/api/v9/assemblies/d/${d.did}/${here}/e/${d.eid}` } }, ...unique.values()];
+  } else {
+    const r = await fetch(`/api/v9/parts/d/${d.did}/${here}/e/${d.eid}`);
+    if (!r.ok) throw new Error(`Listing parts failed (${r.status}). Is this a Part Studio or Assembly?`);
+    parts = (await r.json()).filter((p) => ["solid", "composite"].includes(p.bodyType))
+      .map((p) => ({ name: p.name, count: 1, src: { base: `/api/v9/partstudios/d/${d.did}/${here}/e/${d.eid}`, partId: p.partId } }));
+  }
+
+  // Names for the export folder; any failure falls back to ids so export still works.
+  const [docName, version] = await Promise.all([
     json(`/api/v9/documents/${d.did}`).then((x) => x.name).catch(() => d.did),
-    json(`/api/v9/documents/d/${d.did}/${d.wvm}/${d.wvmid}/elements`)
-      .then((els) => els.find((e) => e.id === d.eid)?.name || d.eid).catch(() => d.eid),
     d.wvm === "v" ? json(`/api/v9/documents/d/${d.did}/versions/${d.wvmid}`).then((x) => x.name).catch(() => d.wvmid)
       : d.wvm === "w" ? workspaceVersion().catch(() => "workspace") : "microversion",
   ]);
@@ -57,7 +83,7 @@ async function listPartsInPage(d) {
   const picked = new Set([...document.querySelectorAll(
     ".part-list-container .os-list-item.selected, .part-list-container .os-list-item.related-highlight",
   )].map((e) => e.querySelector(".os-part-list-name")?.textContent.trim()));
-  for (const p of parts) p.selected = picked.has(p.name);  // by name: same-named parts are picked together
+  for (const p of parts) p.selected = !p.whole && picked.has(p.name);  // by name: same-named parts are picked together
   return { ok: parts, folder: [docName, studio, version] };
   } catch (e) { return { err: e.message }; }
 }

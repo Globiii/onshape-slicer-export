@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const radio = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
 const setRadio = (name, v) => { const r = document.querySelector(`input[name="${name}"][value="${v}"]`); if (r) r.checked = true; };
-let tabId, doc, folder;
+let tabId, doc, folder, partList = [];
 
 async function runInTab(func, ...args) {
   const [res] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func, args });
@@ -11,42 +11,43 @@ async function runInTab(func, ...args) {
 async function init() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const m = tab?.url?.match(URL_RE);
-  if (!m) { $("parts").textContent = "Open an Onshape Part Studio tab first."; return; }
+  if (!m) { $("parts").textContent = "Open an Onshape Part Studio or Assembly tab first."; return; }
   tabId = tab.id;
   doc = { did: m[1], wvm: m[2], wvmid: m[3], eid: m[4] };
 
   const res = await runInTab(listPartsInPage, doc);
   if (res.err) { $("parts").textContent = res.err; return; }
-  if (!res.ok.length) { $("parts").textContent = "No solid parts in this Part Studio."; return; }
+  if (!res.ok.length) { $("parts").textContent = "No parts found here."; return; }
   folder = res.folder;
   $("subtitle").textContent = `${folder[1]} · ${folder[2]}`;
 
-  $("parts").replaceChildren(...res.ok.map((p) => {
+  partList = res.ok;
+  $("parts").replaceChildren(...partList.map((p, i) => {
     const label = document.createElement("label");
-    const box = Object.assign(document.createElement("input"), { type: "checkbox", value: p.id, checked: p.selected });
-    box.dataset.name = p.name;
-    label.append(box, " ", p.name);
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", value: i, checked: p.selected });
+    box.classList.toggle("whole", !!p.whole);  // not part of "Select all"
+    label.append(box, " ", p.whole ? `Whole assembly (one file)` : p.count > 1 ? `${p.name} ×${p.count}` : p.name);
     return label;
   }));
   updateCount();
 }
 
 function updateCount() {
-  const boxes = [...document.querySelectorAll("#parts input")];
+  const boxes = [...document.querySelectorAll("#parts input:not(.whole)")];
   const n = boxes.filter((b) => b.checked).length;
   $("count").textContent = boxes.length ? `${n} of ${boxes.length} selected` : "";
   $("all").checked = n > 0 && n === boxes.length;
-  $("export").disabled = n === 0;
+  $("export").disabled = !document.querySelector("#parts input:checked");
 }
 
 $("all").addEventListener("change", (e) => {
-  document.querySelectorAll("#parts input").forEach((b) => (b.checked = e.target.checked));
+  document.querySelectorAll("#parts input:not(.whole)").forEach((b) => (b.checked = e.target.checked));
   updateCount();
 });
 $("parts").addEventListener("change", updateCount);
 
 $("export").addEventListener("click", () => {
-  const parts = [...document.querySelectorAll("#parts input:checked")].map((b) => ({ id: b.value, name: b.dataset.name }));
+  const parts = [...document.querySelectorAll("#parts input:checked")].map((b) => partList[b.value]);
   if (!parts.length) { $("status").textContent = "Pick at least one part."; return; }
   // The background worker does the export, so closing this popup doesn't stop it.
   chrome.runtime.sendMessage({ type: "export", tabId, doc, parts, format: radio("format"), slicer: radio("slicer"), action: radio("action"), folder });

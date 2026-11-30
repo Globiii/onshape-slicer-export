@@ -1,6 +1,6 @@
 # Onshape → slicer exporter (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura)
 
-A Chrome and Firefox extension that exports parts from the Onshape Part Studio you have open and sends them straight to **Bambu Studio, OrcaSlicer, PrusaSlicer or UltiMaker Cura**, like Fusion's "Send to 3D print utility". You can also save them into a tidy folder tree, or anywhere you choose.
+A Chrome and Firefox extension that exports parts from the Onshape Part Studio or Assembly you have open and sends them straight to **Bambu Studio, OrcaSlicer, PrusaSlicer or UltiMaker Cura**, like Fusion's "Send to 3D print utility". You can also save them into a tidy folder tree, or anywhere you choose.
 
 <img src="docs/popup.png" width="300" alt="Extension popup: part list, format and action choices">
 
@@ -10,7 +10,8 @@ A Chrome and Firefox extension that exports parts from the Onshape Part Studio y
 
 - Pick which parts to export; each part becomes its own file. Parts you selected in Onshape (the part, or any face of it) are ticked automatically.
 - Keyboard shortcut **Alt+Shift+E**: exports the selected parts straight away with the format, slicer and action you last used, without opening the popup. Change it in Settings.
-- Formats: **3MF**, **STEP**, **STL** (binary, millimetres), plus IGES and Parasolid for other CAD tools.
+- **Assemblies:** export every unique part once (with how many copies the assembly uses), or the whole assembly as one positioned file. Bought fasteners (standard content) are left out.
+- Formats: **3MF** and **STL** (millimetres, with the mesh quality from Settings), **STEP**, plus IGES and Parasolid for other CAD tools.
 - Slicer: **Bambu Studio**, **OrcaSlicer**, **PrusaSlicer** or **UltiMaker Cura** (Cura opens STL and 3MF, not STEP).
 - Then:
   - **Open + Save:** open in the slicer and keep a copy in the folder tree
@@ -73,7 +74,7 @@ It registers a small helper (`bambu_host.py`) with your browsers. Browsers can't
 
 ## How it works
 
-The popup runs Onshape API calls inside your open Onshape tab, so they use your existing session. Each part is exported through Onshape's translation service, and the files are passed to the helper over Chrome native messaging. Onshape always writes STL in metres, so the extension rescales STL files to millimetres.
+The popup runs Onshape API calls inside your open Onshape tab, so they use your existing session. Each part is exported through Onshape's translation service, and the files are passed to the helper over Chrome native messaging. Onshape writes 3MF in metres as a ZIP64 archive, which some slicers misread, and its STL export ignores the quality setting. So both STL and 3MF are exported as 3MF and rewritten by the extension: a plain 3MF in millimetres, or a binary STL in millimetres built from that mesh.
 
 ## Uninstall
 

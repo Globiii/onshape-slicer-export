@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Onshape Part Exporter",
-  "version": "0.7.0",
-  "description": "Unofficial: export Onshape Part Studio parts (3MF, STEP, STL…) and open them in Bambu Studio, OrcaSlicer, PrusaSlicer or Cura.",
+  "version": "0.8.0",
+  "description": "Unofficial: export Onshape parts and assemblies (3MF, STEP, STL…) and open them in Bambu Studio, OrcaSlicer, PrusaSlicer or Cura.",
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
